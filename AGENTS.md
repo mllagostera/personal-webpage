@@ -23,6 +23,7 @@ app/                      srcDir — everything Vue
     projects/[slug].vue   one page per case study, validated against SITE_ROUTES
   layouts/page.vue        the only layout: skip link, navbar, <main>, footer
   components/             navbar, language selector, back-to-top
+    nerv/                 pieces only the NERV theme shows (MagiVote on the 404)
     curriculumVitae/      one component per CV section
     contact/              form, contact details
   composables/            useSiteSeo, useProfileJsonLd, useCareer, useCaseStudies, useSocialLinks
@@ -33,6 +34,7 @@ app/                      srcDir — everything Vue
   assets/css/nerv-theme.css  the secret NERV theme: token overrides under html[data-theme="nerv"]
 i18n/locales/             es-ES.ts, es-CA.ts, en-US.ts — UI strings *and* all CV content
 shared/site.ts            SEO single source of truth, imported by both Vue and Nitro
+shared/nerv-theme.ts      storage key and head script that restore the NERV theme before paint
 server/
   routes/                 sitemap.xml
   api/                    contact form, GitHub repos, health
@@ -85,9 +87,9 @@ There is **no test suite**. Verify changes by building and exercising the built 
 npm run build && node .amplify-hosting/compute/default/server.js   # listens on :3000
 ```
 
-`npm run build` currently emits **6 warnings**, all from dependencies rather than this code. That is the expected baseline; only warnings beyond those are new:
+`npm run build` currently emits **7 warnings**, all from dependencies rather than this code. That is the expected baseline; only warnings beyond those are new:
 
-- 4 Tailwind `SOURCEMAP_BROKEN` notices — one per CSS source: `main.css` and each component `<style>` block (`TheRouteLoader`, `NervAlert`, `error.vue`).
+- 5 Tailwind `SOURCEMAP_BROKEN` notices — one per CSS source: `main.css` and each component `<style>` block (`TheRouteLoader`, `NervAlert`, `NervMagiVote`, `error.vue`).
 - 2 `css.devSourcemap option is deprecated`, set internally by `@nuxt/vite-builder` and `@tailwindcss/vite`. `PLUGIN_TIMINGS` warnings are timing-based and appear nondeterministically.
 
 Amplify installs with `npm ci --legacy-peer-deps` (see `amplify.yml`); CI uses plain `npm ci`. Both need `package-lock.json` to be in sync with `package.json` — when it is not, `npm ci` falls back to a resolving install, `vite` stops being hoisted, and the `postinstall` (`nuxt prepare`) fails to resolve it from `@tailwindcss/vite`.
@@ -114,7 +116,8 @@ The site reads as a CI pipeline in a terminal: the career is six stages, the cas
 Typing `nerv` anywhere outside a form field swaps the palette for one adapted from [EVA-UI](https://www.ff.bio/ui/evangelion) (MIT); typing it again swaps it back. On touch devices (`(hover: none) and (pointer: coarse)`), which have no keyboard, `?theme=nerv` turns it on instead; elsewhere the parameter is ignored. Either way it is then dropped from the address. EVA-UI itself is a React library, so none of its components are used — only its tokens.
 
 - It is pure CSS: `nerv-theme.css` redefines the `--color-*` tokens (stock ones like `--color-white` and `--color-slate-*` included) under `html[data-theme="nerv"]`. Every colour utility compiles to `var(--color-*)`, so the whole site follows without touching a template. **This only holds while colours are utilities or tokens**: a raw hex in a component will not follow the theme.
-- State lives in `useNervTheme()` (`useState`), in memory only: a reload brings the default theme back, and the server always renders the default, so there is no hydration mismatch and crawlers never see it.
+- State lives in `useNervTheme()` (`useState`) and is mirrored to `sessionStorage`, so it survives reloads and navigation but ends with the tab. The server cannot know it and always renders the default — crawlers never see the theme — so an inline head script (`shared/nerv-theme.ts`, registered in `nuxt.config.ts`) sets `data-theme` before the first paint, and the plugin adopts that attribute into `isNerv` once Nuxt is ready, silently. The plugin owns the attribute: it is set by hand, not through `useHead`, which would strip it on hydration.
+- Because the theme is only known after hydration, anything rendered from `isNerv` appears a moment late. Where that would flash visible content, render both variants and let CSS pick one with `.theme-default-only` / `.theme-nerv-only` (end of `nerv-theme.css`), which follow the attribute from the first paint.
 - Alternative terminal decoration (`MAGI>` instead of `$`) is swapped with `isNerv` only on `aria-hidden` text. Real content never changes.
 - `NervAlert` confirms each toggle: the plate is decoration, a permanent live region says the same in words.
 - Contrast keeps the default theme's bar: every text colour in the NERV palette clears 4.5:1 on `panel`.
@@ -135,6 +138,8 @@ The error page is the deliberate exception: it is `noindex`, so it stays out of 
 `app/error.vue` replaces `app.vue` for every unhandled error, on the server and on the client. Anything `app.vue` provides has to be repeated there — which is why it mounts its own route loader and sets `lang` and `theme-color` itself.
 
 Only 404 carries the Star Wars line; every other status renders the same layout with neutral copy. The real HTTP status is preserved in both cases.
+
+Under the NERV theme the 404 has its own joke instead: a "pattern orange" alert, the three MAGI voting the route down (`NervMagiVote`), a bent Shinji line, and a hex grid in place of the starfield. Both versions are in the server HTML and the theme classes choose one, so there is no flash. Other statuses only swap the lightsaber for hazard tape; their copy stays neutral.
 
 ### Server routes
 

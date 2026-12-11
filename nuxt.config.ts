@@ -1,4 +1,5 @@
 import { trimmedIconCollections } from './icon-collections.config'
+import { NERV_RESTORE_SCRIPT } from './shared/nerv-theme'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -99,6 +100,12 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico', sizes: '16x16 32x32 48x48' },
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      ],
+      // Restores the secret NERV theme before the first paint (see
+      // shared/nerv-theme.ts). Here rather than in app.vue for the same
+      // reason as the links above: the error page needs it too.
+      script: [
+        { innerHTML: NERV_RESTORE_SCRIPT, tagPriority: 'critical' },
       ],
     },
   },
