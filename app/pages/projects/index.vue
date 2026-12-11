@@ -5,12 +5,14 @@ import GithubProjects from '~/components/curriculumVitae/githubProjects.vue'
 definePageMeta({ layout: 'page' })
 
 useSiteSeo('/projects')
+
+const { isNerv } = useNervTheme()
 </script>
 
 <template>
   <div>
     <div class="px-4 sm:px-8 pt-14 pb-10 flex flex-col gap-4">
-      <p class="text-sm text-muted" aria-hidden="true">$ ls -la artifacts/</p>
+      <p class="text-sm text-muted" aria-hidden="true">{{ isNerv ? '$ ls -la /nerv/classified/' : '$ ls -la artifacts/' }}</p>
       <h1 class="font-display font-extrabold text-[clamp(2.75rem,6vw,4.5rem)] leading-[0.95] tracking-[-0.02em] text-white">
         {{ $t('casesTitle') }}
       </h1>

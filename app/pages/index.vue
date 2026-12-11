@@ -9,6 +9,8 @@ definePageMeta({ layout: 'page' })
 useSiteSeo('/')
 // The profile schema belongs to the landing page, which is the profile itself.
 useProfileJsonLd('/')
+
+const { isNerv } = useNervTheme()
 </script>
 
 <template>
@@ -20,7 +22,7 @@ useProfileJsonLd('/')
     <section class="px-4 sm:px-8 pb-14 flex flex-col gap-5" aria-labelledby="cases-heading">
       <div class="flex flex-wrap justify-between gap-3 text-sm">
         <h2 id="cases-heading" class="m-0 font-mono font-normal text-sm text-muted">
-          <span aria-hidden="true"># artifacts/ — </span>{{ $t('casesHeading') }}
+          <span aria-hidden="true">{{ isNerv ? '# classified/ — ' : '# artifacts/ — ' }}</span>{{ $t('casesHeading') }}
         </h2>
         <NuxtLink to="/projects" class="text-primary-400 hover:text-primary-300 transition-colors">ls -la artifacts/ →</NuxtLink>
       </div>
@@ -33,7 +35,7 @@ useProfileJsonLd('/')
       aria-labelledby="cta-heading"
     >
       <div class="flex flex-col gap-2">
-        <p class="text-[13px] text-muted" aria-hidden="true">$ ./contact --to miquel</p>
+        <p class="text-[13px] text-muted" aria-hidden="true">{{ isNerv ? '$ ./nerv-comms --open-channel miquel' : '$ ./contact --to miquel' }}</p>
         <h2 id="cta-heading" class="font-display font-bold text-[26px] leading-tight text-white">{{ $t('ctaTitle') }}</h2>
         <p class="text-xs text-slate-400">{{ $t('ctaBody') }}</p>
       </div>

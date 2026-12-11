@@ -9,13 +9,14 @@ definePageMeta({ layout: 'page' })
 useSiteSeo('/experience')
 
 const { stages, yearsOfExperience } = useCareer()
+const { isNerv } = useNervTheme()
 </script>
 
 <template>
   <div>
     <div class="px-4 sm:px-8 pt-14 pb-10 flex flex-wrap justify-between items-end gap-6">
       <div class="flex flex-col gap-4">
-        <p class="text-sm text-muted" aria-hidden="true">$ pipeline describe --verbose</p>
+        <p class="text-sm text-muted" aria-hidden="true">{{ isNerv ? 'MAGI> query --pilot-record --verbose' : '$ pipeline describe --verbose' }}</p>
         <h1 class="font-display font-extrabold text-[clamp(2.75rem,6vw,4.5rem)] leading-[0.95] tracking-[-0.02em] text-white">
           {{ $t('careerTitle') }}
         </h1>

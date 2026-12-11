@@ -35,6 +35,8 @@ export default {
   skipToContent: 'Saltar al contenido',
   backToTop: 'Volver arriba',
   loading: 'Cargando…',
+  nervThemeOn: 'Tema NERV activado. Escribe «nerv» otra vez para volver al tema normal.',
+  nervThemeOff: 'Tema por defecto restaurado.',
   loadingColdStart: 'El servidor estaba en reposo y se está despertando. Un momento…',
   openMenu: 'Abrir menú',
   closeMenu: 'Cerrar menú',

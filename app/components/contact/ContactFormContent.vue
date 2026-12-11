@@ -2,6 +2,7 @@
 import type { FetchError } from 'ofetch'
 
 const { t } = useI18n()
+const { isNerv } = useNervTheme()
 
 // Unique per instance, so the ids can never collide if the form is ever
 // rendered twice on one page.
@@ -106,7 +107,7 @@ async function submit() {
       role="status"
       class="px-7 py-12 flex flex-col gap-4 text-sm"
     >
-      <p class="text-muted" aria-hidden="true">$ ./contact --send</p>
+      <p class="text-muted" aria-hidden="true">{{ isNerv ? '$ ./nerv-comms --transmit' : '$ ./contact --send' }}</p>
       <p>
         <span class="text-primary-400" aria-hidden="true">✓</span> {{ $t('contactDelivered') }}
         <span class="text-muted" aria-hidden="true">· exit 0</span>

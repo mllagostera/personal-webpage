@@ -4,6 +4,7 @@ import type { Personal } from '~/utils/curriculumVitae'
 const { awesome } = useAppConfig()
 const { tm, rt } = useI18n()
 const { careerStartYear } = useCareer()
+const { isNerv } = useNervTheme()
 
 const personalRaw = computed(() => tm('cv.information') as unknown as Personal)
 
@@ -32,7 +33,8 @@ const handle = computed(() => (awesome?.name || '').toLowerCase().replace(/\s+/g
          source line: the compiler drops whitespace that spans a newline
          between two elements. -->
     <p class="whitespace-nowrap text-[clamp(0.6875rem,3.4vw,0.875rem)] sm:text-[15px] text-muted" aria-hidden="true">
-      $ <span class="text-slate-200">deploy</span> <span class="hidden sm:inline">{{ handle }}</span> <span class="text-primary-400">--env=production</span> --since={{ careerStartYear }}<span class="prompt-cursor" />
+      <template v-if="isNerv">MAGI&gt; <span class="text-slate-200">launch</span> <span class="hidden sm:inline">{{ handle }}</span> <span class="text-primary-400">--unit=eva-01</span> --since={{ careerStartYear }}<span class="prompt-cursor" /></template>
+      <template v-else>$ <span class="text-slate-200">deploy</span> <span class="hidden sm:inline">{{ handle }}</span> <span class="text-primary-400">--env=production</span> --since={{ careerStartYear }}<span class="prompt-cursor" /></template>
     </p>
 
     <!-- No entrance animation: this is the LCP candidate, and gating it

@@ -2,6 +2,7 @@
 const { awesome } = useAppConfig()
 const { t, locale } = useI18n()
 const route = useRoute()
+const { isNerv } = useNervTheme()
 
 const isMenuOpen = ref(false)
 
@@ -109,7 +110,7 @@ const onMenuEscape = () => {
               :class="isCurrent(link.to) ? 'text-primary-400 bg-panel' : 'text-slate-300'"
               @click="closeMenu"
             >
-              <span class="text-muted" aria-hidden="true">$ cd</span>
+              <span class="text-muted" aria-hidden="true">{{ isNerv ? 'MAGI>' : '$ cd' }}</span>
               {{ link.label }}
             </NuxtLink>
           </li>

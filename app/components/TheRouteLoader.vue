@@ -80,7 +80,7 @@ onBeforeUnmount(() => {
     :height="3"
     :duration="3000"
     :estimated-progress="estimatedProgress"
-    color="repeating-linear-gradient(to right, #065f46 0%, #10b981 50%, #34d399 100%)"
+    color="repeating-linear-gradient(to right, var(--color-primary-700) 0%, var(--color-primary-500) 50%, var(--color-primary-400) 100%)"
   />
 
   <Transition name="route-loader">
@@ -119,7 +119,7 @@ onBeforeUnmount(() => {
   border-radius: 9999px;
   border: 2px solid rgb(255 255 255 / 0.1);
   border-top-color: var(--color-primary-400);
-  box-shadow: 0 0 24px rgb(16 185 129 / 0.15);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--color-primary-500) 15%, transparent);
   animation: route-loader-spin 900ms linear infinite;
 }
 

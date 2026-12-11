@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { awesome } = useAppConfig()
 const socialLinks = useSocialLinks()
+const { isNerv } = useNervTheme()
 
 // Rendered server-side as plain text, so crawlers read the address itself
 // instead of only finding it behind a mailto: handler.
@@ -13,7 +14,7 @@ const { copy, copied } = useClipboard({ legacy: true, copiedDuring: 1800 })
 
 <template>
   <div class="flex flex-col gap-6">
-    <p class="text-sm text-muted" aria-hidden="true">$ ./contact --to miquel</p>
+    <p class="text-sm text-muted" aria-hidden="true">{{ isNerv ? '$ ./nerv-comms --open-channel miquel' : '$ ./contact --to miquel' }}</p>
     <h1 class="font-display font-extrabold text-[clamp(2.5rem,5vw,4rem)] leading-none tracking-[-0.02em] text-white text-pretty">
       {{ $t('contactHeroTitle') }}
     </h1>
