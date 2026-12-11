@@ -85,11 +85,10 @@ There is **no test suite**. Verify changes by building and exercising the built 
 npm run build && node .amplify-hosting/compute/default/server.js   # listens on :3000
 ```
 
-`npm run build` currently emits **7 warnings**, all from dependencies rather than this code. That is the expected baseline; only warnings beyond those are new:
+`npm run build` currently emits **6 warnings**, all from dependencies rather than this code. That is the expected baseline; only warnings beyond those are new:
 
 - 4 Tailwind `SOURCEMAP_BROKEN` notices — one per CSS source: `main.css` and each component `<style>` block (`TheRouteLoader`, `NervAlert`, `error.vue`).
-- 2 `css.devSourcemap option is deprecated`, set internally by `@nuxt/vite-builder` and `@tailwindcss/vite`.
-- 1 `[NDT_DEP_0005] addCustomTab is deprecated`, from `@nuxt/icon` against the Nuxt DevTools that ship with Nuxt 4.7. `PLUGIN_TIMINGS` warnings are timing-based and appear nondeterministically.
+- 2 `css.devSourcemap option is deprecated`, set internally by `@nuxt/vite-builder` and `@tailwindcss/vite`. `PLUGIN_TIMINGS` warnings are timing-based and appear nondeterministically.
 
 Amplify installs with `npm ci --legacy-peer-deps` (see `amplify.yml`); CI uses plain `npm ci`. Both need `package-lock.json` to be in sync with `package.json` — when it is not, `npm ci` falls back to a resolving install, `vite` stops being hoisted, and the `postinstall` (`nuxt prepare`) fails to resolve it from `@tailwindcss/vite`.
 
