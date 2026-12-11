@@ -1,0 +1,111 @@
+/*
+ * The secret NERV theme, toggled by typing `nerv` (see useNervTheme).
+ *
+ * Palette and effects adapted from EVA-UI's "Original" theme
+ * (https://www.ff.bio/ui/evangelion, MIT): near-black ground, amber accent,
+ * vermilion alert, CSS halation and a 500 ms beat. None of its React
+ * components are used — the site is Vue — only its design tokens.
+ *
+ * It works by redefining the colour tokens, not by restyling components. Every
+ * colour utility compiles to `var(--color-*)`, the stock ones included
+ * (`text-white`, `text-slate-400`), so overriding the variables here repaints
+ * the whole site without touching a template. Unlayered, so it wins over the
+ * `theme` layer Tailwind declares them in.
+ *
+ * Contrast is kept at the same bar as the default theme: every text colour
+ * clears 4.5:1 on `panel`, and button text on `primary-700` clears it too.
+ */
+html[data-theme="nerv"] {
+    /* Accent: EVA amber. 500 is EVA-UI's --eu-accent. */
+    --color-primary-300: #f8b878;
+    --color-primary-400: #f5a050;
+    --color-primary-500: #f08724;
+    /* Button grounds under `--color-white` text: 5.01:1 and 6.45:1. */
+    --color-primary-600: #a8430e;
+    --color-primary-700: #8f360a;
+
+    --color-ink-950: #060405;
+    --color-panel: #0b0607;
+    --color-panel-hover: #12090a;
+    /* EVA-UI's --eu-border-soft. */
+    --color-line: rgb(240 135 36 / 0.24);
+    --color-muted: #a08670; /* 5.9:1 on panel */
+    --color-chip: #1a0d05;
+    /* The running stage is the alert: EVA vermilion, one step lighter than
+       --eu-alert (#e31c18), which is only 4.26:1 as small text on `panel`. */
+    --color-running: #ec2a24; /* 4.72:1 */
+    /* Chip text (`TechTag`, case-study steps). */
+    --color-emerald-200: #f2c99a;
+
+    /* Warm the neutrals so nothing stays blue-grey. --eu-ink for white. */
+    --color-white: #f4e8dc;
+    --color-slate-100: #efe1d3;
+    --color-slate-200: #e6d3c0;
+    --color-slate-300: #d4bfa9; /* 11.3:1 */
+    --color-slate-400: #b39a82; /* 7.5:1 */
+    --color-slate-500: #6b5240;
+    --color-slate-600: #5a4636;
+    --color-slate-700: #3d2c20;
+    --color-slate-800: #24170f;
+    --color-gray-400: #b39a82;
+    --color-gray-950: #060405;
+    --color-neutral-800: #24170f;
+
+    /* EVA-UI's panels are square. */
+    --radius-sm: 0;
+    --radius-md: 0;
+    --radius-lg: 0;
+    --radius-xl: 0;
+    --radius-2xl: 0;
+
+    --nerv-glow: 0 0 12px rgb(240 135 36 / 0.42);
+
+    color-scheme: dark;
+}
+
+/* The few panels with an arbitrary radius (`rounded-[10px]`) bypass the
+   tokens above. Pills and dots (`rounded-full`) stay round on purpose. */
+html[data-theme="nerv"] [class*="rounded-["] {
+    border-radius: 0;
+}
+
+/* Halation: the amber bleeds a little, as on a CRT. */
+html[data-theme="nerv"] :is(h1, h2.font-display, .text-primary-400) {
+    text-shadow: var(--nerv-glow);
+}
+
+html[data-theme="nerv"] h2.font-display {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* EVA-UI's beat: on for 500 ms, off for 500 ms. */
+html[data-theme="nerv"] .prompt-cursor {
+    animation-duration: 1s;
+    box-shadow: var(--nerv-glow);
+}
+
+/* Scanlines and a vignette over everything. Fixed and click-through, below
+   the skip link (z-70) so it never dims a focused control's outline much. */
+html[data-theme="nerv"] body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    pointer-events: none;
+    background:
+        repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.14) 0 1px, transparent 1px 3px),
+        radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.45) 100%);
+}
+
+/* Readers who ask for more contrast get the palette without the overlay. */
+@media (prefers-contrast: more) {
+    html[data-theme="nerv"] body::after {
+        content: none;
+    }
+}
+
+html[data-theme="nerv"] ::selection {
+    background: var(--color-primary-500);
+    color: var(--color-ink-950);
+}

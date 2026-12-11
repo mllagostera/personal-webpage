@@ -3,6 +3,7 @@
     <TheRouteLoader />
     <NuxtPage />
     <BackToTop />
+    <NervAlert />
   </NuxtLayout>
 </template>
 
@@ -17,6 +18,7 @@ import plusJakartaSansFontUrl from '@fontsource/plus-jakarta-sans/files/plus-jak
 
 const { locale } = useI18n()
 const { gscToken } = useRuntimeConfig().public
+const { themeColor } = useNervTheme()
 
 // Site-wide head. Per-route title/description/canonical live in `useSiteSeo`.
 useHead({
@@ -28,7 +30,7 @@ useHead({
     { rel: 'preload', as: 'font', type: 'font/woff2', href: plusJakartaSansFontUrl, crossorigin: 'anonymous' },
   ],
   meta: [
-    { name: 'theme-color', content: '#030712' },
+    { name: 'theme-color', content: themeColor },
     // Only rendered when the token is configured — never an empty meta tag.
     ...(gscToken ? [{ name: 'google-site-verification', content: gscToken }] : []),
   ],

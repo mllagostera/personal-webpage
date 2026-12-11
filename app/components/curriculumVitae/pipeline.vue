@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const { stages, yearsOfExperience } = useCareer()
+const { isNerv } = useNervTheme()
 
 // Oldest first: the pipeline runs left to right, from the first job to the
 // one still running.
@@ -15,7 +16,7 @@ const stageYears = (stage: (typeof stages.value)[number]) => stage.isCurrent
   <section class="mx-4 sm:mx-8 px-5 sm:px-8 py-7 rounded-[10px] border border-line bg-panel" aria-labelledby="pipeline-heading">
     <h2 id="pipeline-heading" class="sr-only">{{ $t('careerTitle') }}</h2>
     <div class="flex flex-wrap justify-between gap-3 mb-6 text-xs text-muted">
-      <span aria-hidden="true">pipeline #{{ yearsOfExperience }} · {{ stages.length }} stages · main</span>
+      <span aria-hidden="true">{{ isNerv ? `sync test #${yearsOfExperience} · ${stages.length} units · nerv-hq` : `pipeline #${yearsOfExperience} · ${stages.length} stages · main` }}</span>
       <NuxtLink to="/experience" class="text-primary-400 hover:text-primary-300 transition-colors">
         ● running · {{ $t('pipelineDetail', { years: yearsOfExperience }) }} →
       </NuxtLink>

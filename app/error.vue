@@ -8,6 +8,7 @@ import { ERROR_404_TITLE, ERROR_GENERIC_TITLE } from '~~/shared/site'
 const props = defineProps<{ error: NuxtError }>()
 
 const { locale } = useI18n()
+const { themeColor } = useNervTheme()
 
 const statusCode = computed(() => props.error?.statusCode || 500)
 const isNotFound = computed(() => statusCode.value === 404)
@@ -121,7 +122,7 @@ useHead({
     lang: locale,
   },
   meta: [
-    { name: 'theme-color', content: '#030712' },
+    { name: 'theme-color', content: themeColor },
   ],
 })
 

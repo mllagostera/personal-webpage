@@ -28,7 +28,9 @@ app/                      srcDir — everything Vue
   composables/            useSiteSeo, useProfileJsonLd, useCareer, useCaseStudies, useSocialLinks
   utils/                  TypeScript interfaces for the CV data and layout config
   plugins/                legacy-hash.client.ts — client-side hop for old #anchors
+                          nerv-theme.client.ts — the passphrase that toggles the NERV theme
   assets/css/main.css     Tailwind theme tokens, fonts and global styles
+  assets/css/nerv-theme.css  the secret NERV theme: token overrides under html[data-theme="nerv"]
 i18n/locales/             es-ES.ts, es-CA.ts, en-US.ts — UI strings *and* all CV content
 shared/site.ts            SEO single source of truth, imported by both Vue and Nitro
 server/
@@ -83,7 +85,7 @@ There is **no test suite**. Verify changes by building and exercising the built 
 npm run build && node .amplify-hosting/compute/default/server.js   # listens on :3000
 ```
 
-`npm run build` currently emits **3 warnings**, all Tailwind `SOURCEMAP_BROKEN` notices. That is the expected baseline; only warnings beyond those are new. `PLUGIN_TIMINGS` warnings are timing-based and appear nondeterministically.
+`npm run build` currently emits **4 warnings**, all Tailwind `SOURCEMAP_BROKEN` notices — one per CSS source: `main.css` and each component `<style>` block (`TheRouteLoader`, `NervAlert`, `error.vue`). That is the expected baseline; only warnings beyond those are new. `PLUGIN_TIMINGS` warnings are timing-based and appear nondeterministically.
 
 Amplify installs with `npm ci --legacy-peer-deps` (see `amplify.yml`); CI uses plain `npm ci`. Both need `package-lock.json` to be in sync with `package.json` — when it is not, `npm ci` falls back to a resolving install, `vite` stops being hoisted, and the `postinstall` (`nuxt prepare`) fails to resolve it from `@tailwindcss/vite`.
 
@@ -103,6 +105,16 @@ Consequences worth remembering:
 ### Visual language
 
 The site reads as a CI pipeline in a terminal: the career is six stages, the case studies are `artifacts/`, headings are `# comments`. Colours are tokens in `app/assets/css/main.css` (`ink-950`, `panel`, `line`, `muted`, `chip`, `running`, `primary-*`) — use them rather than raw hex. Three type roles: Outfit for display, Plus Jakarta Sans for prose, and the system monospace for everything else. The terminal decoration (`$ deploy …`, `stage 6/6`, `deps`) is `aria-hidden` wherever it would only be noise to a screen reader, with a plain-language equivalent beside it.
+
+### The secret NERV theme
+
+Typing `nerv` anywhere outside a form field swaps the palette for one adapted from [EVA-UI](https://www.ff.bio/ui/evangelion) (MIT); typing it again swaps it back. On touch devices (`(hover: none) and (pointer: coarse)`), which have no keyboard, `?theme=nerv` turns it on instead; elsewhere the parameter is ignored. Either way it is then dropped from the address. EVA-UI itself is a React library, so none of its components are used — only its tokens.
+
+- It is pure CSS: `nerv-theme.css` redefines the `--color-*` tokens (stock ones like `--color-white` and `--color-slate-*` included) under `html[data-theme="nerv"]`. Every colour utility compiles to `var(--color-*)`, so the whole site follows without touching a template. **This only holds while colours are utilities or tokens**: a raw hex in a component will not follow the theme.
+- State lives in `useNervTheme()` (`useState`), in memory only: a reload brings the default theme back, and the server always renders the default, so there is no hydration mismatch and crawlers never see it.
+- Alternative terminal decoration (`MAGI>` instead of `$`) is swapped with `isNerv` only on `aria-hidden` text. Real content never changes.
+- `NervAlert` confirms each toggle: the plate is decoration, a permanent live region says the same in words.
+- Contrast keeps the default theme's bar: every text colour in the NERV palette clears 4.5:1 on `panel`.
 
 ### SEO has a single source of truth
 
