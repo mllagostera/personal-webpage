@@ -33,6 +33,7 @@ app/                      srcDir — everything Vue
   assets/css/nerv-theme.css  the secret NERV theme: token overrides under html[data-theme="nerv"]
 i18n/locales/             es-ES.ts, es-CA.ts, en-US.ts — UI strings *and* all CV content
 shared/site.ts            SEO single source of truth, imported by both Vue and Nitro
+shared/nerv-theme.ts      storage key and head script that restore the NERV theme before paint
 server/
   routes/                 sitemap.xml
   api/                    contact form, GitHub repos, health
@@ -114,7 +115,7 @@ The site reads as a CI pipeline in a terminal: the career is six stages, the cas
 Typing `nerv` anywhere outside a form field swaps the palette for one adapted from [EVA-UI](https://www.ff.bio/ui/evangelion) (MIT); typing it again swaps it back. On touch devices (`(hover: none) and (pointer: coarse)`), which have no keyboard, `?theme=nerv` turns it on instead; elsewhere the parameter is ignored. Either way it is then dropped from the address. EVA-UI itself is a React library, so none of its components are used — only its tokens.
 
 - It is pure CSS: `nerv-theme.css` redefines the `--color-*` tokens (stock ones like `--color-white` and `--color-slate-*` included) under `html[data-theme="nerv"]`. Every colour utility compiles to `var(--color-*)`, so the whole site follows without touching a template. **This only holds while colours are utilities or tokens**: a raw hex in a component will not follow the theme.
-- State lives in `useNervTheme()` (`useState`), in memory only: a reload brings the default theme back, and the server always renders the default, so there is no hydration mismatch and crawlers never see it.
+- State lives in `useNervTheme()` (`useState`) and is mirrored to `sessionStorage`, so it survives reloads and navigation but ends with the tab. The server cannot know it and always renders the default — crawlers never see the theme — so an inline head script (`shared/nerv-theme.ts`, registered in `nuxt.config.ts`) sets `data-theme` before the first paint, and the plugin adopts that attribute into `isNerv` once Nuxt is ready, silently. The plugin owns the attribute: it is set by hand, not through `useHead`, which would strip it on hydration.
 - Alternative terminal decoration (`MAGI>` instead of `$`) is swapped with `isNerv` only on `aria-hidden` text. Real content never changes.
 - `NervAlert` confirms each toggle: the plate is decoration, a permanent live region says the same in words.
 - Contrast keeps the default theme's bar: every text colour in the NERV palette clears 4.5:1 on `panel`.

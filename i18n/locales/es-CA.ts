@@ -36,7 +36,7 @@ export default {
   backToTop: 'Tornar a dalt',
   loading: 'Carregant…',
   nervThemeOn: 'Tema NERV activat. Escriu «nerv» un altre cop per tornar al tema normal.',
-  nervThemeOnUrl: 'Tema NERV activat. Recarrega la pàgina per tornar al tema normal.',
+  nervThemeOnUrl: 'Tema NERV activat en aquesta pestanya. Tanca-la per tornar al tema normal.',
   nervThemeOff: 'Tema per defecte restaurat.',
   loadingColdStart: 'El servidor estava en repòs i s\'està despertant. Un moment…',
   openMenu: 'Obrir menú',
