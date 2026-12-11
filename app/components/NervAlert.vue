@@ -9,7 +9,12 @@
  */
 const VISIBLE_FOR = 4000
 
-const { isNerv, toggles } = useNervTheme()
+const { isNerv, toggles, trigger } = useNervTheme()
+
+const announcement = computed(() => {
+  if (!isNerv.value) return 'nervThemeOff'
+  return trigger.value === 'url' ? 'nervThemeOnUrl' : 'nervThemeOn'
+})
 
 const isVisible = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -25,7 +30,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 <template>
   <div class="sr-only" role="status" aria-live="polite">
-    <template v-if="toggles">{{ isNerv ? $t('nervThemeOn') : $t('nervThemeOff') }}</template>
+    <template v-if="toggles">{{ $t(announcement) }}</template>
   </div>
 
   <Transition name="nerv-alert">

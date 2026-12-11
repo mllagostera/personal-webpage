@@ -36,6 +36,7 @@ export default {
   backToTop: 'Back to top',
   loading: 'Loading…',
   nervThemeOn: 'NERV theme on. Type “nerv” again to switch back to the default theme.',
+  nervThemeOnUrl: 'NERV theme on. Reload the page to switch back to the default theme.',
   nervThemeOff: 'Default theme restored.',
   loadingColdStart: 'The server was idle and is waking up. One moment…',
   openMenu: 'Open menu',

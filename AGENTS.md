@@ -108,7 +108,7 @@ The site reads as a CI pipeline in a terminal: the career is six stages, the cas
 
 ### The secret NERV theme
 
-Typing `nerv` anywhere outside a form field swaps the palette for one adapted from [EVA-UI](https://www.ff.bio/ui/evangelion) (MIT); typing it again swaps it back. EVA-UI itself is a React library, so none of its components are used — only its tokens.
+Typing `nerv` anywhere outside a form field swaps the palette for one adapted from [EVA-UI](https://www.ff.bio/ui/evangelion) (MIT); typing it again swaps it back. On touch devices (`(hover: none) and (pointer: coarse)`), which have no keyboard, `?theme=nerv` turns it on instead; elsewhere the parameter is ignored. Either way it is then dropped from the address. EVA-UI itself is a React library, so none of its components are used — only its tokens.
 
 - It is pure CSS: `nerv-theme.css` redefines the `--color-*` tokens (stock ones like `--color-white` and `--color-slate-*` included) under `html[data-theme="nerv"]`. Every colour utility compiles to `var(--color-*)`, so the whole site follows without touching a template. **This only holds while colours are utilities or tokens**: a raw hex in a component will not follow the theme.
 - State lives in `useNervTheme()` (`useState`), in memory only: a reload brings the default theme back, and the server always renders the default, so there is no hydration mismatch and crawlers never see it.

@@ -36,6 +36,7 @@ export default {
   backToTop: 'Volver arriba',
   loading: 'Cargando…',
   nervThemeOn: 'Tema NERV activado. Escribe «nerv» otra vez para volver al tema normal.',
+  nervThemeOnUrl: 'Tema NERV activado. Recarga la página para volver al tema normal.',
   nervThemeOff: 'Tema por defecto restaurado.',
   loadingColdStart: 'El servidor estaba en reposo y se está despertando. Un momento…',
   openMenu: 'Abrir menú',
