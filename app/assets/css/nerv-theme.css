@@ -109,3 +109,26 @@ html[data-theme="nerv"] ::selection {
     background: var(--color-primary-500);
     color: var(--color-ink-950);
 }
+
+/* Content that differs by theme, where swapping text in Vue would not do:
+   the error page is server-rendered in the default theme, and its main copy
+   must already match the restored theme on the first paint. Both variants
+   are rendered and these rules pick one, so there is no flash and no
+   hydration mismatch. `display: none` also hides the other variant from
+   screen readers. `contents` leaves the wrapper out of the layout, so the
+   children sit in the parent's flex column as if it were not there. */
+.theme-default-only {
+    display: contents;
+}
+
+.theme-nerv-only {
+    display: none;
+}
+
+html[data-theme="nerv"] .theme-default-only {
+    display: none;
+}
+
+html[data-theme="nerv"] .theme-nerv-only {
+    display: contents;
+}

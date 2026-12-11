@@ -8,7 +8,7 @@ import { ERROR_404_TITLE, ERROR_GENERIC_TITLE } from '~~/shared/site'
 const props = defineProps<{ error: NuxtError }>()
 
 const { locale } = useI18n()
-const { themeColor } = useNervTheme()
+const { isNerv, themeColor } = useNervTheme()
 
 const statusCode = computed(() => props.error?.statusCode || 500)
 const isNotFound = computed(() => statusCode.value === 404)
@@ -37,7 +37,8 @@ const backHome = async (event: MouseEvent) => {
 
 // #region [Starfield]
 // Ambient background. Canvas rather than hundreds of DOM nodes, and it only
-// exists on the client — the page is fully readable without it.
+// exists on the client — the page is fully readable without it. Under the
+// NERV theme it draws an amber hex grid instead of stars.
 interface Star {
   x: number
   y: number
@@ -54,6 +55,82 @@ const documentVisibility = useDocumentVisibility()
 let context: CanvasRenderingContext2D | null = null
 let stars: Star[] = []
 
+// Follows the attribute on <html> rather than `isNerv` alone: the head script
+// sets it before the first paint, while `isNerv` only catches up once Nuxt is
+// ready, and the canvas would otherwise show stars for that moment.
+const hexMode = ref(false)
+onMounted(() => { hexMode.value = document.documentElement.dataset.theme === 'nerv' })
+watch(isNerv, (on) => { hexMode.value = on })
+
+// #region [Hex grid]
+// Pointy-top hexagons. The grid itself is drawn once into an offscreen canvas;
+// each frame only copies it and lights a few cells, which keeps the per-frame
+// cost to a handful of paths however large the viewport.
+const HEX_RADIUS = 26
+const HEX_WIDTH = Math.sqrt(3) * HEX_RADIUS
+const HEX_ROW = HEX_RADIUS * 1.5
+const HEX_COLOR = '240, 135, 36' // EVA amber, --eu-accent
+
+interface HexCell {
+  x: number
+  y: number
+  phase: number
+  speed: number
+}
+
+let hexGrid: HTMLCanvasElement | null = null
+let litCells: HexCell[] = []
+let tick = 0
+
+const hexPath = (target: CanvasRenderingContext2D, x: number, y: number, radius: number) => {
+  target.beginPath()
+  for (let corner = 0; corner < 6; corner++) {
+    const angle = (Math.PI / 3) * corner - Math.PI / 2
+    const cx = x + radius * Math.cos(angle)
+    const cy = y + radius * Math.sin(angle)
+    if (corner) target.lineTo(cx, cy)
+    else target.moveTo(cx, cy)
+  }
+  target.closePath()
+}
+
+const seedHexGrid = (w: number, h: number, dpr: number) => {
+  hexGrid = document.createElement('canvas')
+  hexGrid.width = Math.round(w * dpr)
+  hexGrid.height = Math.round(h * dpr)
+  const grid = hexGrid.getContext('2d')
+  if (!grid) return
+  grid.setTransform(dpr, 0, 0, dpr, 0, 0)
+  grid.strokeStyle = `rgba(${HEX_COLOR}, 0.11)`
+  grid.lineWidth = 1
+
+  const cells: HexCell[] = []
+  for (let row = 0, y = 0; y < h + HEX_RADIUS; row++, y += HEX_ROW) {
+    for (let x = row % 2 ? HEX_WIDTH / 2 : 0; x < w + HEX_WIDTH; x += HEX_WIDTH) {
+      // A slightly smaller hexagon leaves a gap between cells.
+      hexPath(grid, x, y, HEX_RADIUS - 2)
+      grid.stroke()
+      cells.push({ x, y, phase: Math.random() * Math.PI * 2, speed: Math.random() * 0.02 + 0.008 })
+    }
+  }
+
+  // About one cell in fifteen pulses, like a scan in progress.
+  litCells = cells.filter(() => Math.random() < 0.065)
+}
+
+const paintHexGrid = () => {
+  if (!context || !hexGrid) return
+  context.clearRect(0, 0, width.value, height.value)
+  context.drawImage(hexGrid, 0, 0, width.value, height.value)
+  for (const cell of litCells) {
+    const glow = 0.5 + 0.5 * Math.sin(tick * cell.speed + cell.phase)
+    context.fillStyle = `rgba(${HEX_COLOR}, ${0.03 + glow * 0.12})`
+    hexPath(context, cell.x, cell.y, HEX_RADIUS - 2)
+    context.fill()
+  }
+}
+// #endregion
+
 const seed = (w: number, h: number) => {
   const count = Math.round((w * h) / 9000)
   stars = Array.from({ length: count }, () => ({
@@ -67,7 +144,7 @@ const seed = (w: number, h: number) => {
   }))
 }
 
-const paint = () => {
+const paintStars = () => {
   if (!context) return
   context.clearRect(0, 0, width.value, height.value)
   for (const star of stars) {
@@ -80,7 +157,10 @@ const paint = () => {
   context.globalAlpha = 1
 }
 
+const paint = () => (hexMode.value ? paintHexGrid() : paintStars())
+
 const step = () => {
+  tick++
   for (const star of stars) {
     star.x -= star.speed
     if (star.x < -2) {
@@ -106,8 +186,13 @@ watch([width, height], ([w, h]) => {
   context?.setTransform(dpr, 0, 0, dpr, 0, 0)
 
   seed(w, h)
+  seedHexGrid(w, h, dpr)
   paint()
 })
+
+// Repaint at once on a toggle, so a paused canvas (reduced motion, background
+// tab) does not keep showing the other theme.
+watch(hexMode, () => paint())
 
 // Motionless — but still visible — when the reader asked for reduced motion,
 // and paused outright while the tab is in the background.
@@ -153,7 +238,13 @@ useSeoMeta({
                  text-primary-400 sm:text-xs sm:tracking-[0.28em]"
         >
           <span class="beacon" aria-hidden="true" />
-          <span class="text-center">{{ $t('errorEyebrow', { code: statusCode }) }}</span>
+          <span class="text-center">
+            <template v-if="isNotFound">
+              <span class="theme-default-only">{{ $t('errorEyebrow', { code: statusCode }) }}</span>
+              <span class="theme-nerv-only">{{ $t('nervErrorEyebrow', { code: statusCode }) }}</span>
+            </template>
+            <template v-else>{{ $t('errorEyebrow', { code: statusCode }) }}</template>
+          </span>
         </p>
 
         <h1 class="error-code font-display font-extrabold uppercase text-white">
@@ -164,22 +255,49 @@ useSeoMeta({
           >{{ digit }}</span>
         </h1>
 
-        <!-- Decorative: the heading above already carries the status code. -->
-        <div class="saber" aria-hidden="true">
-          <span class="hilt" />
-          <span class="beam" />
+        <!-- Both themes are rendered and CSS shows one (see nerv-theme.css):
+             the server cannot know the theme, and the copy must already be
+             right on the first paint. -->
+        <div class="theme-default-only">
+          <!-- Decorative: the heading above already carries the status code. -->
+          <div class="saber" aria-hidden="true">
+            <span class="hilt" />
+            <span class="beam" />
+          </div>
+        </div>
+        <div class="theme-nerv-only">
+          <NervMagiVote v-if="isNotFound" />
+          <div v-else class="hazard-tape" aria-hidden="true" />
         </div>
 
         <template v-if="isNotFound">
-          <p class="max-w-[20ch] font-display text-2xl font-light leading-tight text-white md:text-4xl">
-            {{ $t('errorQuote') }}
-          </p>
-          <p class="mt-4 font-mono text-xs uppercase tracking-[0.18em] text-gray-400">
-            {{ $t('errorQuoteAttribution') }}
-          </p>
-          <p class="mt-7 max-w-[58ch] text-lg leading-relaxed text-slate-300">
-            {{ $t('errorNotFoundDescription') }}
-          </p>
+          <div class="theme-default-only">
+            <p class="max-w-[20ch] font-display text-2xl font-light leading-tight text-white md:text-4xl">
+              {{ $t('errorQuote') }}
+            </p>
+            <p class="mt-4 font-mono text-xs uppercase tracking-[0.18em] text-gray-400">
+              {{ $t('errorQuoteAttribution') }}
+            </p>
+            <p class="mt-7 max-w-[58ch] text-lg leading-relaxed text-slate-300">
+              {{ $t('errorNotFoundDescription') }}
+            </p>
+          </div>
+          <div class="theme-nerv-only">
+            <!-- The original line the quote below bends. Decoration: it needs
+                 a Japanese font, and the translation follows in words. -->
+            <p lang="ja" class="mb-3 font-sans text-sm tracking-[0.5em] text-primary-400" aria-hidden="true">
+              逃げちゃダメだ
+            </p>
+            <p class="max-w-[22ch] font-display text-2xl font-light leading-tight text-white md:text-4xl">
+              {{ $t('nervErrorQuote') }}
+            </p>
+            <p class="mt-4 font-mono text-xs uppercase tracking-[0.18em] text-gray-400">
+              {{ $t('nervErrorQuoteAttribution') }}
+            </p>
+            <p class="mt-7 max-w-[58ch] text-lg leading-relaxed text-slate-300">
+              {{ $t('nervErrorNotFoundDescription') }}
+            </p>
+          </div>
         </template>
 
         <template v-else>
@@ -224,7 +342,8 @@ useSeoMeta({
   height: 100%;
 }
 
-/* Emerald halo under the saber, tying the numerals and the beam together. */
+/* Accent halo under the saber, tying the numerals and the beam together.
+   Built from tokens so it turns amber under the NERV theme. */
 .saber-glow {
   position: absolute;
   z-index: -10;
@@ -233,7 +352,7 @@ useSeoMeta({
   width: min(80vw, 900px);
   height: 320px;
   transform: translate(-50%, -50%);
-  background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.16) 0%, transparent 70%);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--color-primary-500) 16%, transparent) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -255,12 +374,14 @@ useSeoMeta({
   font-size: clamp(5.5rem, 21vw, 15rem);
   line-height: 0.85;
   letter-spacing: -0.04em;
-  text-shadow: 0 0 60px rgba(16, 185, 129, 0.28);
+  text-shadow: 0 0 60px color-mix(in srgb, var(--color-primary-500) 28%, transparent);
 }
 
 .accent-digit {
   color: var(--color-primary-400);
-  text-shadow: 0 0 12px rgba(52, 211, 153, 0.55), 0 0 48px rgba(16, 185, 129, 0.35);
+  text-shadow:
+    0 0 12px color-mix(in srgb, var(--color-primary-400) 55%, transparent),
+    0 0 48px color-mix(in srgb, var(--color-primary-500) 35%, transparent);
 }
 
 /* Lightsaber divider. The site accent is already emerald, so the blade is the
@@ -307,6 +428,16 @@ useSeoMeta({
     0 0 42px 10px rgba(16, 185, 129, 0.28);
   transform-origin: left center;
   animation: saber-ignite 900ms cubic-bezier(0.16, 1.08, 0.38, 0.98) 250ms both;
+}
+
+/* The NERV theme's divider on error pages other than 404, where the MAGI vote
+   would be out of place: plain hazard tape. */
+.hazard-tape {
+  width: min(680px, 92%);
+  height: 10px;
+  margin: clamp(1.5rem, 4vw, 2.5rem) auto;
+  background: repeating-linear-gradient(-45deg, var(--color-primary-500) 0 10px, transparent 10px 20px);
+  opacity: 0.8;
 }
 
 @keyframes saber-ignite {
