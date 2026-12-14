@@ -333,13 +333,19 @@ useSeoMeta({
 </template>
 
 <style scoped>
+/* Pinned to the viewport rather than the content column: sized to the column,
+   the hex grid ended in a hard edge on wide screens and above the footer.
+   100lvh keeps a mobile toolbar collapsing on scroll from resizing it, which
+   would reseed the field. */
 .starfield {
-  position: absolute;
-  inset: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
   z-index: -10;
   display: block;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100lvh;
 }
 
 /* Accent halo under the saber, tying the numerals and the beam together.
