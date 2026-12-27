@@ -46,6 +46,9 @@
     "eslint": "^10.17.0"
   },
   "overrides": {
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.0.2"
+    },
     "js-yaml": "^4.3.0"
   }
 }
